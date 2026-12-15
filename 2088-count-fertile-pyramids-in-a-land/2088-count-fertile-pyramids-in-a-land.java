@@ -1,47 +1,25 @@
 class Solution {
-
     public int countPyramids(int[][] grid) {
-        int m = grid.length,
-            n = grid[0].length;
-        int[][] f = new int[m][n];
-        int ans = 0;
+        int[][] flipped = grid.clone();
+        Collections.reverse(Arrays.asList(flipped));
+        return count(grid) + count(flipped);
+    }
 
-        // Upright pyramids
-        for (int i = m - 1; i >= 0; --i) {
-            for (int j = 0; j < n; ++j) {
-                if (grid[i][j] == 0) {
-                    f[i][j] = -1;
-                } else if (i == m - 1 || j == 0 || j == n - 1) {
-                    f[i][j] = 0;
-                } else {
-                    f[i][j] =
-                        Math.min(
-                            Math.min(f[i + 1][j - 1], f[i + 1][j]),
-                            f[i + 1][j + 1]
-                        ) + 1;
-                    ans += f[i][j];
-                }
+    private int count(int[][] G) {
+        int n = G[0].length, ans = 0;
+        int[] prv = new int[n], cur = new int[n];
+        for (int[] row : G) {
+            cur[0] = row[0];
+            cur[n - 1] = row[n - 1];
+            for (int c = 1; c < n - 1; c++) {
+                int above = Math.min(prv[c], Math.min(prv[c - 1], prv[c + 1]));
+                cur[c] = row[c] * (above + 1);
+                ans += row[c] * above;
             }
+            int[] tmp = prv;
+            prv = cur;
+            cur = tmp;
         }
-
-        // Inverse pyramids
-        for (int i = 0; i < m; ++i) {
-            for (int j = 0; j < n; ++j) {
-                if (grid[i][j] == 0) {
-                    f[i][j] = -1;
-                } else if (i == 0 || j == 0 || j == n - 1) {
-                    f[i][j] = 0;
-                } else {
-                    f[i][j] =
-                        Math.min(
-                            Math.min(f[i - 1][j - 1], f[i - 1][j]),
-                            f[i - 1][j + 1]
-                        ) + 1;
-                    ans += f[i][j];
-                }
-            }
-        }
-
         return ans;
     }
 }
