@@ -1,82 +1,29 @@
 class Solution {
-
     public int longestArithmetic(int[] nums) {
-        int n = nums.length;
+        int n = nums.length, m = n + 1;
+        double[] d = new double[m];
+        d[0] = d[n] = Double.NaN;  // sentinels
+        for (int j = 1; j < n; j++)
+            d[j] = nums[j] - nums[j - 1];
 
-        // pre[i]: the longest arithmetic subarray ending at nums[i]
-        // Store the length and common difference, respectively
-        int[][] pre = new int[n][2];
+        int[] left = new int[m], right = new int[m];
+        Arrays.fill(left, 1);
+        Arrays.fill(right, 1);
+        for (int j = 1; j < m; j++)
+            if (d[j] == d[j - 1])
+                left[j] = left[j - 1] + 1;
+        for (int j = m - 2; j >= 0; j--)
+            if (d[j] == d[j + 1])
+                right[j] = right[j + 1] + 1;
 
-        pre[0][0] = 1;
-
-        int ans = 1;
-
-        for (int i = 1; i < n; i++) {
-            int d = nums[i] - nums[i - 1];
-
-            if (i > 1 && pre[i - 1][1] == d) {
-                pre[i][0] = pre[i - 1][0] + 1;
-            } else {
-                pre[i][0] = 2;
-            }
-
-            pre[i][1] = d;
-            ans = Math.max(ans, pre[i][0]);
+        int ans = Arrays.stream(left).max().getAsInt() + 1;  // a run and one free difference
+        for (int j = 1; j < m - 2; j++) {
+            double s = d[j] + d[j + 1];  // j replaced: both difs become s / 2
+            int l = 2 * d[j - 1] == s ? left[j - 1] : 0;
+            int r = 2 * d[j + 2] == s ? right[j + 2] : 0;
+            ans = Math.max(ans, l + 2 + r);
         }
 
-        // The entire array is already an arithmetic subarray
-        if (ans == n) {
-            return n;
-        }
-
-        // Modify an element adjacent to the longest arithmetic subarray;
-        // this always increases its length by 1
-        ans++;
-
-        // suf[i]: the longest arithmetic subarray starting at nums[i]
-        int[][] suf = new int[n][2];
-
-        suf[n - 1][0] = 1;
-
-        for (int i = n - 2; i >= 0; i--) {
-            int d = nums[i + 1] - nums[i];
-
-            if (i < n - 2 && suf[i + 1][1] == d) {
-                suf[i][0] = suf[i + 1][0] + 1;
-            } else {
-                suf[i][0] = 2;
-            }
-
-            suf[i][1] = d;
-        }
-
-        // Enumerate the element to modify
-        for (int i = 1; i < n - 1; i++) {
-            int d = nums[i + 1] - nums[i - 1];
-
-            // The modified element must be an integer
-            if (d % 2 != 0) {
-                continue;
-            }
-
-            int diff = d / 2;
-
-            // Case 1: Append two elements to the left arithmetic subarray
-            if (pre[i - 1][1] == diff) {
-                ans = Math.max(ans, pre[i - 1][0] + 2);
-            }
-
-            // Case 2: Prepend two elements to the right arithmetic subarray
-            if (suf[i + 1][1] == diff) {
-                ans = Math.max(ans, suf[i + 1][0] + 2);
-            }
-
-            // Case 3: Connect the arithmetic subarrays on both sides
-            if (pre[i - 1][1] == diff && suf[i + 1][1] == diff) {
-                ans = Math.max(ans, pre[i - 1][0] + suf[i + 1][0] + 1);
-            }
-        }
-
-        return ans;
+        return Math.min(ans, n - 1) + 1;
     }
 }
