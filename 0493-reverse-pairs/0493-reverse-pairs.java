@@ -1,0 +1,44 @@
+class Solution {
+    public int reversePairs(int[] nums) {
+        return mergeSort(nums, 0, nums.length - 1);
+    }
+
+    private int mergeSort(int[] nums, int low, int high) {
+        if (low >= high) {
+            return 0;
+        }
+
+        int mid = low + (high - low) / 2;
+        int count = mergeSort(nums, low, mid) + mergeSort(nums, mid + 1, high);
+
+        int j = mid + 1;
+        for (int i = low; i <= mid; i++) {
+            while (j <= high && nums[i] > 2L * nums[j]) {
+                j++;
+            }
+            count += j - (mid + 1);
+        }
+        int[] temp = new int[high - low + 1];
+        int left = low, right = mid + 1, k = 0;
+
+        while (left <= mid && right <= high) {
+            if (nums[left] <= nums[right]) {
+                temp[k++] = nums[left++];
+            } else {
+                temp[k++] = nums[right++];
+            }
+        }
+
+        while (left <= mid) {
+            temp[k++] = nums[left++];
+        }
+
+        while (right <= high) {
+            temp[k++] = nums[right++];
+        }
+
+        System.arraycopy(temp, 0, nums, low, temp.length);
+
+        return count;
+    }
+}
